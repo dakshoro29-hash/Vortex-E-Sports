@@ -124,4 +124,37 @@ export const sfx = {
   hurt(): void {
     playTone(240, 95, 0.22, 0.07, 'sawtooth');
   },
+  slice(): void {
+    playTone(920, 260, 0.085, 0.065, 'sawtooth');
+  },
+  flap(): void {
+    playTone(300, 480, 0.075, 0.05, 'triangle');
+  },
+  nitro(): void {
+    playTone(140, 420, 0.22, 0.06, 'sawtooth');
+  },
+  crash(): void {
+    playTone(150, 55, 0.28, 0.1, 'sawtooth');
+  },
+  match(): void {
+    playTone(523, 659, 0.09, 0.06, 'sine', 0);
+    playTone(659, 784, 0.14, 0.065, 'triangle', 0.07);
+  },
+  laser(): void {
+    playTone(860, 220, 0.08, 0.045, 'square');
+  },
+  lineClear(): void {
+    playTone(440, 554, 0.08, 0.06, 'triangle', 0);
+    playTone(554, 659, 0.08, 0.06, 'triangle', 0.06);
+    playTone(659, 880, 0.16, 0.07, 'triangle', 0.12);
+  },
+  brick(): void {
+    playTone(520, 320, 0.05, 0.055, 'square');
+  },
+  rotate(): void {
+    playTone(340, 420, 0.04, 0.035, 'triangle');
+  },
+  boom(): void {
+    playTone(130, 45, 0.22, 0.085, 'sawtooth');
+  },
 };

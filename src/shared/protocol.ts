@@ -1,4 +1,4 @@
-import type {AnyGameState, CellCoord, GameId, PlayerNum} from './gameLogic';
+import type {AnyGameState, CellCoord, GameId, GuessQuestionId, PlayerNum} from './gameLogic';
 
 export interface PlayerInfo {
   sessionId: string;
@@ -64,7 +64,10 @@ export type GameMovePayload =
   | {kind: 'carrom'; angle: number; power: number; strikerX: number}
   | {kind: 'pool8'; angle: number; power: number}
   | {kind: 'billiards'; angle: number; power: number}
-  | {kind: 'arcade_progress'; score: number; lives: number; finished: boolean};
+  | {kind: 'arcade_progress'; score: number; lives: number; finished: boolean}
+  | {kind: 'memory'; index: number}
+  | {kind: 'guesswho_question'; questionId: GuessQuestionId}
+  | {kind: 'guesswho_guess'; characterId: number};
 
 export type ClientMessage =
   | {type: 'hello'; sessionId?: string; name: string}

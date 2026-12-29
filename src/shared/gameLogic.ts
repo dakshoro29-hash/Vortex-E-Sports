@@ -13,10 +13,14 @@ import {
   type CarromState,
   type Pool8State,
 } from './cueSportsLogic';
+import {createGuessWhoState, type GuessWhoState} from './guessWhoLogic';
+import {createMemoryState, type MemoryState} from './memoryLogic';
 
 export * from './arcadeRaceLogic';
 export * from './chessLogic';
 export * from './cueSportsLogic';
+export * from './guessWhoLogic';
+export * from './memoryLogic';
 
 export type GameId =
   | 'connect4'
@@ -30,7 +34,17 @@ export type GameId =
   | 'billiards'
   | 'pacman'
   | 'mario'
-  | 'sonic';
+  | 'sonic'
+  | 'needforspeed'
+  | 'memory'
+  | 'guesswho'
+  | 'fruitninja'
+  | 'flappybird'
+  | 'tetris'
+  | 'snake'
+  | 'invaders'
+  | 'breakout'
+  | 'asteroids';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type PlayerNum = 1 | 2;
 
@@ -1037,7 +1051,9 @@ export type AnyGameState =
   | CarromState
   | Pool8State
   | BilliardsState
-  | ArcadeRaceState;
+  | ArcadeRaceState
+  | MemoryState
+  | GuessWhoState;
 
 export function createInitialGameState(gameId: GameId): AnyGameState {
   switch (gameId) {
@@ -1065,5 +1081,25 @@ export function createInitialGameState(gameId: GameId): AnyGameState {
       return createArcadeRaceState('mario');
     case 'sonic':
       return createArcadeRaceState('sonic');
+    case 'needforspeed':
+      return createArcadeRaceState('needforspeed');
+    case 'fruitninja':
+      return createArcadeRaceState('fruitninja');
+    case 'flappybird':
+      return createArcadeRaceState('flappybird');
+    case 'memory':
+      return createMemoryState();
+    case 'guesswho':
+      return createGuessWhoState();
+    case 'tetris':
+      return createArcadeRaceState('tetris');
+    case 'snake':
+      return createArcadeRaceState('snake');
+    case 'invaders':
+      return createArcadeRaceState('invaders');
+    case 'breakout':
+      return createArcadeRaceState('breakout');
+    case 'asteroids':
+      return createArcadeRaceState('asteroids');
   }
 }

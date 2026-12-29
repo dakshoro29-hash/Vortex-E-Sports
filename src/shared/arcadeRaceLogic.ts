@@ -1,9 +1,19 @@
 /**
- * Shared state for real-time 2-player online arcade score races
- * (Pac-Man, Super Mario Bros, Sonic).
+ * Shared state for real-time 2-player online arcade score races.
  */
 
-export type ArcadeRaceKind = 'pacman' | 'mario' | 'sonic';
+export type ArcadeRaceKind =
+  | 'pacman'
+  | 'mario'
+  | 'sonic'
+  | 'needforspeed'
+  | 'fruitninja'
+  | 'flappybird'
+  | 'tetris'
+  | 'snake'
+  | 'invaders'
+  | 'breakout'
+  | 'asteroids';
 
 export interface ArcadeRaceState {
   kind: ArcadeRaceKind;

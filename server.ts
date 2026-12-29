@@ -12,6 +12,9 @@ import {
   applyChessMove,
   applyConnect4Move,
   applyGomokuMove,
+  applyGuessWhoFinalGuess,
+  applyGuessWhoQuestion,
+  applyMemoryFlip,
   applyPool8Shot,
   applyReversiMove,
   clampPaddleY,
@@ -72,6 +75,16 @@ const VALID_GAMES: GameId[] = [
   'pacman',
   'mario',
   'sonic',
+  'needforspeed',
+  'memory',
+  'guesswho',
+  'fruitninja',
+  'flappybird',
+  'tetris',
+  'snake',
+  'invaders',
+  'breakout',
+  'asteroids',
 ];
 const clientsBySocket = new Map<WebSocket, ClientConn>();
 const clientsBySession = new Map<string, ClientConn>();
@@ -166,6 +179,14 @@ function buildSnapshot(room: Room, sessionId: string): RoomSnapshot {
   const player = room.players.find((p) => p.sessionId === sessionId);
   const yourSeat: PlayerNum | 'spectator' =
     player && (player.seat === 1 || player.seat === 2) ? player.seat : 'spectator';
+  let sanitizedState: AnyGameState = room.gameState;
+  if (room.gameState.kind === 'guesswho' && !room.gameState.winner) {
+    sanitizedState = {
+      ...room.gameState,
+      p1SecretId: yourSeat === 1 ? room.gameState.p1SecretId : 0,
+      p2SecretId: yourSeat === 2 ? room.gameState.p2SecretId : 0,
+    };
+  }
   return {
     code: room.code,
     name: room.name,
@@ -174,7 +195,7 @@ function buildSnapshot(room: Room, sessionId: string): RoomSnapshot {
     status: room.status,
     players: room.players.map((p) => ({...p})),
     spectatorCount: room.spectators.size,
-    gameState: room.gameState,
+    gameState: sanitizedState,
     chat: room.chat.slice(-60),
     rematchVotes: Array.from(room.rematchVotes),
     yourSeat,
@@ -336,10 +357,26 @@ function handleGameMove(conn: ClientConn, move: ClientMessage & {type: 'game_mov
   } else if (st.kind === 'billiards' && payload.kind === 'billiards') {
     result = applyBilliardsShot(st, seat, payload.angle, payload.power);
   } else if (
-    (st.kind === 'pacman' || st.kind === 'mario' || st.kind === 'sonic') &&
+    (st.kind === 'pacman' ||
+      st.kind === 'mario' ||
+      st.kind === 'sonic' ||
+      st.kind === 'needforspeed' ||
+      st.kind === 'fruitninja' ||
+      st.kind === 'flappybird' ||
+      st.kind === 'tetris' ||
+      st.kind === 'snake' ||
+      st.kind === 'invaders' ||
+      st.kind === 'breakout' ||
+      st.kind === 'asteroids') &&
     payload.kind === 'arcade_progress'
   ) {
     result = applyArcadeProgress(st, seat, payload.score, payload.lives, payload.finished);
+  } else if (st.kind === 'memory' && payload.kind === 'memory') {
+    result = applyMemoryFlip(st, payload.index, seat);
+  } else if (st.kind === 'guesswho' && payload.kind === 'guesswho_question') {
+    result = applyGuessWhoQuestion(st, payload.questionId, seat);
+  } else if (st.kind === 'guesswho' && payload.kind === 'guesswho_guess') {
+    result = applyGuessWhoFinalGuess(st, payload.characterId, seat);
   }
 
   if (!result.ok) {

@@ -19,6 +19,9 @@ import {
   applyChessMove,
   applyConnect4Move,
   applyGomokuMove,
+  applyGuessWhoFinalGuess,
+  applyGuessWhoQuestion,
+  applyMemoryFlip,
   applyPool8Shot,
   applyReversiMove,
   createInitialGameState,
@@ -28,12 +31,16 @@ import {
   getChessBotMove,
   getConnect4BotMove,
   getGomokuBotMove,
+  getGuessWhoBotAction,
+  getMemoryBotPick,
   getPool8BotShot,
   getReversiBotMove,
   type AnyGameState,
   type CellCoord,
   type Difficulty,
   type GameId,
+  type GuessQuestionId,
+  type MemorySymbol,
   type PlayerNum,
 } from '../shared/gameLogic';
 import type {GameMovePayload, PaddleTickPayload, RoomSnapshot} from '../shared/protocol';
@@ -50,6 +57,16 @@ import {PoolTableCanvas} from './games/PoolTableCanvas';
 import {PacManCanvas} from './games/PacManCanvas';
 import {MarioCanvas} from './games/MarioCanvas';
 import {SonicCanvas} from './games/SonicCanvas';
+import {NeedForSpeedCanvas} from './games/NeedForSpeedCanvas';
+import {MemoryBoard} from './games/MemoryBoard';
+import {GuessWhoBoard} from './games/GuessWhoBoard';
+import {FruitNinjaCanvas} from './games/FruitNinjaCanvas';
+import {FlappyBirdCanvas} from './games/FlappyBirdCanvas';
+import {TetrisCanvas} from './games/TetrisCanvas';
+import {SnakeCanvas} from './games/SnakeCanvas';
+import {SpaceInvadersCanvas} from './games/SpaceInvadersCanvas';
+import {BreakoutCanvas} from './games/BreakoutCanvas';
+import {AsteroidsCanvas} from './games/AsteroidsCanvas';
 
 interface GameArenaProps {
   gameId: GameId;
@@ -107,6 +124,7 @@ export function GameArena({
   const [chatText, setChatText] = useState('');
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const recordedOutcomeRef = useRef<string | null>(null);
+  const memorySeenRef = useRef<Map<number, MemorySymbol>>(new Map());
 
   // Reset local state when switching games outside of online room
   useEffect(() => {
@@ -116,6 +134,7 @@ export function GameArena({
       setPaddleResetKey((k) => k + 1);
       setPaused(false);
       recordedOutcomeRef.current = null;
+      memorySeenRef.current.clear();
     }
   }, [currentGameId, isOnline, localMode]);
 
@@ -133,7 +152,15 @@ export function GameArena({
   const isArcadeRace =
     activeState.kind === 'pacman' ||
     activeState.kind === 'mario' ||
-    activeState.kind === 'sonic';
+    activeState.kind === 'sonic' ||
+    activeState.kind === 'needforspeed' ||
+    activeState.kind === 'fruitninja' ||
+    activeState.kind === 'flappybird' ||
+    activeState.kind === 'tetris' ||
+    activeState.kind === 'snake' ||
+    activeState.kind === 'invaders' ||
+    activeState.kind === 'breakout' ||
+    activeState.kind === 'asteroids';
 
   const canMoveNow = (() => {
     if (isOnline) {
@@ -187,6 +214,14 @@ export function GameArena({
       localState.kind === 'pacman' ||
       localState.kind === 'mario' ||
       localState.kind === 'sonic' ||
+      localState.kind === 'needforspeed' ||
+      localState.kind === 'fruitninja' ||
+      localState.kind === 'flappybird' ||
+      localState.kind === 'tetris' ||
+      localState.kind === 'snake' ||
+      localState.kind === 'invaders' ||
+      localState.kind === 'breakout' ||
+      localState.kind === 'asteroids' ||
       localState.winner
     ) {
       return;
@@ -197,7 +232,7 @@ export function GameArena({
       localState.kind === 'carrom' ||
       localState.kind === 'pool8' ||
       localState.kind === 'billiards';
-    const delay = isCueGame ? 1850 : 520;
+    const delay = isCueGame ? 1850 : localState.kind === 'memory' ? 920 : localState.kind === 'guesswho' ? 880 : 520;
 
     const timer = window.setTimeout(() => {
       setLocalState((prev) => {
@@ -256,6 +291,25 @@ export function GameArena({
           const s = getBilliardsBotShot(prev, 2, difficulty);
           const res = applyBilliardsShot(prev, 2, s.angle, s.power);
           if (res.ok) return res.state;
+        } else if (prev.kind === 'memory' && prev.turn === 2 && !prev.winner) {
+          const pick = getMemoryBotPick(prev, memorySeenRef.current, difficulty);
+          memorySeenRef.current.set(pick, prev.cards[pick].symbol);
+          const res = applyMemoryFlip(prev, pick, 2);
+          if (res.ok) {
+            if (res.state.lastPair?.matched && res.state.revealed.length === 0) sfx.match();
+            else sfx.flip();
+            return res.state;
+          }
+        } else if (prev.kind === 'guesswho' && prev.turn === 2 && !prev.winner) {
+          const action = getGuessWhoBotAction(prev, 2, difficulty);
+          const res =
+            action.kind === 'question'
+              ? applyGuessWhoQuestion(prev, action.questionId, 2)
+              : applyGuessWhoFinalGuess(prev, action.characterId, 2);
+          if (res.ok) {
+            sfx.stone();
+            return res.state;
+          }
         }
         return prev;
       });
@@ -403,12 +457,67 @@ export function GameArena({
     [currentGameId, isOnline, onSendMove],
   );
 
+  const handleMemoryFlip = useCallback(
+    (index: number) => {
+      if (isOnline) {
+        onSendMove({kind: 'memory', index});
+        sfx.flip();
+        return;
+      }
+      setLocalState((prev) => {
+        if (prev.kind !== 'memory') return prev;
+        memorySeenRef.current.set(index, prev.cards[index].symbol);
+        const res = applyMemoryFlip(prev, index, prev.turn);
+        if (!res.ok) return prev;
+        if (res.state.lastPair?.matched && res.state.revealed.length === 0) sfx.match();
+        else sfx.flip();
+        return res.state;
+      });
+    },
+    [isOnline, onSendMove],
+  );
+
+  const handleGuessWhoQuestion = useCallback(
+    (questionId: GuessQuestionId) => {
+      if (isOnline) {
+        onSendMove({kind: 'guesswho_question', questionId});
+        sfx.stone();
+        return;
+      }
+      setLocalState((prev) => {
+        if (prev.kind !== 'guesswho') return prev;
+        const res = applyGuessWhoQuestion(prev, questionId, prev.turn);
+        if (!res.ok) return prev;
+        sfx.stone();
+        return res.state;
+      });
+    },
+    [isOnline, onSendMove],
+  );
+
+  const handleGuessWhoFinalGuess = useCallback(
+    (characterId: number) => {
+      if (isOnline) {
+        onSendMove({kind: 'guesswho_guess', characterId});
+        return;
+      }
+      setLocalState((prev) => {
+        if (prev.kind !== 'guesswho') return prev;
+        const res = applyGuessWhoFinalGuess(prev, characterId, prev.turn);
+        if (!res.ok) return prev;
+        return res.state;
+      });
+    },
+    [isOnline, onSendMove],
+  );
+
   const handleRestartLocal = () => {
     setLocalState(createInitialGameState(currentGameId));
     setPaddleScore({p1: 0, p2: 0, winner: null, rally: 0});
     setPaddleResetKey((k) => k + 1);
     setPaused(false);
     recordedOutcomeRef.current = null;
+    memorySeenRef.current.clear();
   };
 
   const handleCopyCode = () => {
@@ -744,6 +853,126 @@ export function GameArena({
                         onSendMove({kind: 'arcade_progress', score, lives, finished});
                       } else if (finished) {
                         onRecordMatch(score >= 1000);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'needforspeed' && (
+                  <NeedForSpeedCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 500);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'fruitninja' && (
+                  <FruitNinjaCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 120);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'flappybird' && (
+                  <FlappyBirdCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 8);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'memory' && (
+                  <MemoryBoard
+                    state={activeState}
+                    canMove={canMoveNow}
+                    onFlip={handleMemoryFlip}
+                  />
+                )}
+                {activeState.kind === 'guesswho' && (
+                  <GuessWhoBoard
+                    state={activeState}
+                    canMove={canMoveNow}
+                    viewerSeat={yourSeat}
+                    onAskQuestion={handleGuessWhoQuestion}
+                    onFinalGuess={handleGuessWhoFinalGuess}
+                  />
+                )}
+                {activeState.kind === 'tetris' && (
+                  <TetrisCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 500);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'snake' && (
+                  <SnakeCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 80);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'invaders' && (
+                  <SpaceInvadersCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 300);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'breakout' && (
+                  <BreakoutCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 300);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'asteroids' && (
+                  <AsteroidsCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 350);
                       }
                     }}
                   />
