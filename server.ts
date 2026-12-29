@@ -85,6 +85,11 @@ const VALID_GAMES: GameId[] = [
   'invaders',
   'breakout',
   'asteroids',
+  'frogger',
+  'whackamole',
+  'doodlejump',
+  'dinorunner',
+  'pinball',
 ];
 const clientsBySocket = new Map<WebSocket, ClientConn>();
 const clientsBySession = new Map<string, ClientConn>();
@@ -367,7 +372,12 @@ function handleGameMove(conn: ClientConn, move: ClientMessage & {type: 'game_mov
       st.kind === 'snake' ||
       st.kind === 'invaders' ||
       st.kind === 'breakout' ||
-      st.kind === 'asteroids') &&
+      st.kind === 'asteroids' ||
+      st.kind === 'frogger' ||
+      st.kind === 'whackamole' ||
+      st.kind === 'doodlejump' ||
+      st.kind === 'dinorunner' ||
+      st.kind === 'pinball') &&
     payload.kind === 'arcade_progress'
   ) {
     result = applyArcadeProgress(st, seat, payload.score, payload.lives, payload.finished);

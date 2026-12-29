@@ -157,4 +157,18 @@ export const sfx = {
   boom(): void {
     playTone(130, 45, 0.22, 0.085, 'sawtooth');
   },
+  hop(): void {
+    playTone(260, 460, 0.065, 0.055, 'triangle');
+  },
+  bonk(): void {
+    playTone(220, 95, 0.09, 0.085, 'square');
+    playTone(340, 180, 0.06, 0.05, 'triangle', 0.02);
+  },
+  bumper(): void {
+    playTone(540, 880, 0.075, 0.07, 'sine');
+    playTone(420, 620, 0.09, 0.05, 'triangle', 0.03);
+  },
+  flipper(): void {
+    playTone(180, 310, 0.045, 0.065, 'square');
+  },
 };

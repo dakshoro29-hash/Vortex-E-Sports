@@ -44,7 +44,12 @@ export type GameId =
   | 'snake'
   | 'invaders'
   | 'breakout'
-  | 'asteroids';
+  | 'asteroids'
+  | 'frogger'
+  | 'whackamole'
+  | 'doodlejump'
+  | 'dinorunner'
+  | 'pinball';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type PlayerNum = 1 | 2;
 
@@ -1101,5 +1106,15 @@ export function createInitialGameState(gameId: GameId): AnyGameState {
       return createArcadeRaceState('breakout');
     case 'asteroids':
       return createArcadeRaceState('asteroids');
+    case 'frogger':
+      return createArcadeRaceState('frogger');
+    case 'whackamole':
+      return createArcadeRaceState('whackamole');
+    case 'doodlejump':
+      return createArcadeRaceState('doodlejump');
+    case 'dinorunner':
+      return createArcadeRaceState('dinorunner');
+    case 'pinball':
+      return createArcadeRaceState('pinball');
   }
 }

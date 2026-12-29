@@ -13,7 +13,12 @@ export type ArcadeRaceKind =
   | 'snake'
   | 'invaders'
   | 'breakout'
-  | 'asteroids';
+  | 'asteroids'
+  | 'frogger'
+  | 'whackamole'
+  | 'doodlejump'
+  | 'dinorunner'
+  | 'pinball';
 
 export interface ArcadeRaceState {
   kind: ArcadeRaceKind;

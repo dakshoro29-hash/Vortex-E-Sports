@@ -67,6 +67,11 @@ import {SnakeCanvas} from './games/SnakeCanvas';
 import {SpaceInvadersCanvas} from './games/SpaceInvadersCanvas';
 import {BreakoutCanvas} from './games/BreakoutCanvas';
 import {AsteroidsCanvas} from './games/AsteroidsCanvas';
+import {FroggerCanvas} from './games/FroggerCanvas';
+import {WhackAMoleCanvas} from './games/WhackAMoleCanvas';
+import {DoodleJumpCanvas} from './games/DoodleJumpCanvas';
+import {DinoRunnerCanvas} from './games/DinoRunnerCanvas';
+import {PinballCanvas} from './games/PinballCanvas';
 
 interface GameArenaProps {
   gameId: GameId;
@@ -160,7 +165,12 @@ export function GameArena({
     activeState.kind === 'snake' ||
     activeState.kind === 'invaders' ||
     activeState.kind === 'breakout' ||
-    activeState.kind === 'asteroids';
+    activeState.kind === 'asteroids' ||
+    activeState.kind === 'frogger' ||
+    activeState.kind === 'whackamole' ||
+    activeState.kind === 'doodlejump' ||
+    activeState.kind === 'dinorunner' ||
+    activeState.kind === 'pinball';
 
   const canMoveNow = (() => {
     if (isOnline) {
@@ -222,6 +232,11 @@ export function GameArena({
       localState.kind === 'invaders' ||
       localState.kind === 'breakout' ||
       localState.kind === 'asteroids' ||
+      localState.kind === 'frogger' ||
+      localState.kind === 'whackamole' ||
+      localState.kind === 'doodlejump' ||
+      localState.kind === 'dinorunner' ||
+      localState.kind === 'pinball' ||
       localState.winner
     ) {
       return;
@@ -973,6 +988,71 @@ export function GameArena({
                         onSendMove({kind: 'arcade_progress', score, lives, finished});
                       } else if (finished) {
                         onRecordMatch(score >= 350);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'frogger' && (
+                  <FroggerCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 250);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'whackamole' && (
+                  <WhackAMoleCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 220);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'doodlejump' && (
+                  <DoodleJumpCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 200);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'dinorunner' && (
+                  <DinoRunnerCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 220);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'pinball' && (
+                  <PinballCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 450);
                       }
                     }}
                   />
