@@ -1,0 +1,6 @@
+{
+  "name": "Playcraft",
+  "description": "Learn classic and arcade games, master keyboard and mouse controls through interactive drills, play against smart bots, or compete live online with other players.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
