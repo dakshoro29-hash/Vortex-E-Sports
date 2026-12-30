@@ -6,6 +6,10 @@ export interface PlayerProgress {
   bestReactionMs: number | null;
   bestNavSeconds: number | null;
   bestComboStreak: number;
+  bestTrackingPct: number;
+  bestCps: number;
+  bestPrecisionScore: number;
+  bestDodgeSeconds: number;
   matchesPlayed: number;
   matchesWon: number;
   soundMuted: boolean;
@@ -21,6 +25,10 @@ const DEFAULT_PROGRESS: PlayerProgress = {
   bestReactionMs: null,
   bestNavSeconds: null,
   bestComboStreak: 0,
+  bestTrackingPct: 0,
+  bestCps: 0,
+  bestPrecisionScore: 0,
+  bestDodgeSeconds: 0,
   matchesPlayed: 0,
   matchesWon: 0,
   soundMuted: false,
@@ -38,6 +46,10 @@ export function loadProgress(): PlayerProgress {
       bestReactionMs: typeof parsed.bestReactionMs === 'number' ? parsed.bestReactionMs : null,
       bestNavSeconds: typeof parsed.bestNavSeconds === 'number' ? parsed.bestNavSeconds : null,
       bestComboStreak: typeof parsed.bestComboStreak === 'number' ? parsed.bestComboStreak : 0,
+      bestTrackingPct: typeof parsed.bestTrackingPct === 'number' ? parsed.bestTrackingPct : 0,
+      bestCps: typeof parsed.bestCps === 'number' ? parsed.bestCps : 0,
+      bestPrecisionScore: typeof parsed.bestPrecisionScore === 'number' ? parsed.bestPrecisionScore : 0,
+      bestDodgeSeconds: typeof parsed.bestDodgeSeconds === 'number' ? parsed.bestDodgeSeconds : 0,
       matchesPlayed: typeof parsed.matchesPlayed === 'number' ? parsed.matchesPlayed : 0,
       matchesWon: typeof parsed.matchesWon === 'number' ? parsed.matchesWon : 0,
       soundMuted: Boolean(parsed.soundMuted),

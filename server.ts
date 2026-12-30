@@ -17,6 +17,7 @@ import {
   applyMemoryFlip,
   applyPool8Shot,
   applyReversiMove,
+  applyTicTacToeMove,
   clampPaddleY,
   COURT_H,
   createInitialGameState,
@@ -90,6 +91,8 @@ const VALID_GAMES: GameId[] = [
   'doodlejump',
   'dinorunner',
   'pinball',
+  'tictactoe',
+  'minecraft2d',
 ];
 const clientsBySocket = new Map<WebSocket, ClientConn>();
 const clientsBySession = new Map<string, ClientConn>();
@@ -377,7 +380,8 @@ function handleGameMove(conn: ClientConn, move: ClientMessage & {type: 'game_mov
       st.kind === 'whackamole' ||
       st.kind === 'doodlejump' ||
       st.kind === 'dinorunner' ||
-      st.kind === 'pinball') &&
+      st.kind === 'pinball' ||
+      st.kind === 'minecraft2d') &&
     payload.kind === 'arcade_progress'
   ) {
     result = applyArcadeProgress(st, seat, payload.score, payload.lives, payload.finished);
@@ -387,6 +391,8 @@ function handleGameMove(conn: ClientConn, move: ClientMessage & {type: 'game_mov
     result = applyGuessWhoQuestion(st, payload.questionId, seat);
   } else if (st.kind === 'guesswho' && payload.kind === 'guesswho_guess') {
     result = applyGuessWhoFinalGuess(st, payload.characterId, seat);
+  } else if (st.kind === 'tictactoe' && payload.kind === 'tictactoe') {
+    result = applyTicTacToeMove(st, payload.index, seat);
   }
 
   if (!result.ok) {

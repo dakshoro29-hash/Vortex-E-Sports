@@ -67,7 +67,8 @@ export type GameMovePayload =
   | {kind: 'arcade_progress'; score: number; lives: number; finished: boolean}
   | {kind: 'memory'; index: number}
   | {kind: 'guesswho_question'; questionId: GuessQuestionId}
-  | {kind: 'guesswho_guess'; characterId: number};
+  | {kind: 'guesswho_guess'; characterId: number}
+  | {kind: 'tictactoe'; index: number};
 
 export type ClientMessage =
   | {type: 'hello'; sessionId?: string; name: string}

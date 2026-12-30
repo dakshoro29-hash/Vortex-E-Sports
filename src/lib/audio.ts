@@ -171,4 +171,15 @@ export const sfx = {
   flipper(): void {
     playTone(180, 310, 0.045, 0.065, 'square');
   },
+  mine(): void {
+    playTone(210, 115, 0.075, 0.075, 'triangle');
+  },
+  placeBlock(): void {
+    playTone(320, 220, 0.06, 0.065, 'square');
+  },
+  craft(): void {
+    playTone(440, 554, 0.07, 0.06, 'sine', 0);
+    playTone(554, 659, 0.07, 0.06, 'sine', 0.06);
+    playTone(659, 880, 0.14, 0.07, 'triangle', 0.12);
+  },
 };

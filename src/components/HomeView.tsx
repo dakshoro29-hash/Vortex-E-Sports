@@ -76,7 +76,7 @@ export function HomeView({
           <div>
             <p className="text-xs text-ink-subtle">Control Drills Done</p>
             <p className="font-display text-2xl sm:text-3xl font-semibold text-ink mt-1">
-              {progress.completedDrills.length} / 3
+              {progress.completedDrills.length} / 7
             </p>
           </div>
           <div>
@@ -99,7 +99,7 @@ export function HomeView({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">
-              Twenty-seven games ready to play
+              Twenty-nine games ready to play
             </h2>
             <p className="text-sm sm:text-base text-ink-muted mt-2">
               Play solo against three bot levels, share a keyboard locally, or host a live online room.

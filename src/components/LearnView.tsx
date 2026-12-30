@@ -2,6 +2,7 @@ import {Check, BookOpen, Keyboard, Play, Users} from 'lucide-react';
 import {GAME_CATALOG, getGameGuide} from '../lib/gameCatalog';
 import {GameImage} from './GameImage';
 import type {GameId} from '../shared/gameLogic';
+import type {DrillType} from './ControlsLabView';
 
 interface LearnViewProps {
   selectedGameId: GameId;
@@ -10,7 +11,7 @@ interface LearnViewProps {
   onToggleLearned: (id: GameId) => void;
   onPlaySolo: (id: GameId) => void;
   onQuickMatch: (id: GameId) => void;
-  onPracticeControls: (gameId: GameId, drill: 'reaction' | 'navigation' | 'combo') => void;
+  onPracticeControls: (gameId: GameId, drill: DrillType) => void;
 }
 
 export function LearnView({

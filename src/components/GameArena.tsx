@@ -24,6 +24,7 @@ import {
   applyMemoryFlip,
   applyPool8Shot,
   applyReversiMove,
+  applyTicTacToeMove,
   createInitialGameState,
   getBilliardsBotShot,
   getCarromBotShot,
@@ -35,6 +36,7 @@ import {
   getMemoryBotPick,
   getPool8BotShot,
   getReversiBotMove,
+  getTicTacToeBotMove,
   type AnyGameState,
   type CellCoord,
   type Difficulty,
@@ -72,6 +74,8 @@ import {WhackAMoleCanvas} from './games/WhackAMoleCanvas';
 import {DoodleJumpCanvas} from './games/DoodleJumpCanvas';
 import {DinoRunnerCanvas} from './games/DinoRunnerCanvas';
 import {PinballCanvas} from './games/PinballCanvas';
+import {TicTacToeBoard} from './games/TicTacToeBoard';
+import {Minecraft2DCanvas} from './games/Minecraft2DCanvas';
 
 interface GameArenaProps {
   gameId: GameId;
@@ -170,7 +174,8 @@ export function GameArena({
     activeState.kind === 'whackamole' ||
     activeState.kind === 'doodlejump' ||
     activeState.kind === 'dinorunner' ||
-    activeState.kind === 'pinball';
+    activeState.kind === 'pinball' ||
+    activeState.kind === 'minecraft2d';
 
   const canMoveNow = (() => {
     if (isOnline) {
@@ -237,6 +242,7 @@ export function GameArena({
       localState.kind === 'doodlejump' ||
       localState.kind === 'dinorunner' ||
       localState.kind === 'pinball' ||
+      localState.kind === 'minecraft2d' ||
       localState.winner
     ) {
       return;
@@ -321,6 +327,13 @@ export function GameArena({
             action.kind === 'question'
               ? applyGuessWhoQuestion(prev, action.questionId, 2)
               : applyGuessWhoFinalGuess(prev, action.characterId, 2);
+          if (res.ok) {
+            sfx.stone();
+            return res.state;
+          }
+        } else if (prev.kind === 'tictactoe' && prev.turn === 2 && !prev.winner) {
+          const idx = getTicTacToeBotMove(prev, 2, difficulty);
+          const res = applyTicTacToeMove(prev, idx, 2);
           if (res.ok) {
             sfx.stone();
             return res.state;
@@ -520,6 +533,24 @@ export function GameArena({
         if (prev.kind !== 'guesswho') return prev;
         const res = applyGuessWhoFinalGuess(prev, characterId, prev.turn);
         if (!res.ok) return prev;
+        return res.state;
+      });
+    },
+    [isOnline, onSendMove],
+  );
+
+  const handleTicTacToeMove = useCallback(
+    (index: number) => {
+      if (isOnline) {
+        onSendMove({kind: 'tictactoe', index});
+        sfx.stone();
+        return;
+      }
+      setLocalState((prev) => {
+        if (prev.kind !== 'tictactoe') return prev;
+        const res = applyTicTacToeMove(prev, index, prev.turn);
+        if (!res.ok) return prev;
+        sfx.stone();
         return res.state;
       });
     },
@@ -1053,6 +1084,26 @@ export function GameArena({
                         onSendMove({kind: 'arcade_progress', score, lives, finished});
                       } else if (finished) {
                         onRecordMatch(score >= 450);
+                      }
+                    }}
+                  />
+                )}
+                {activeState.kind === 'tictactoe' && (
+                  <TicTacToeBoard
+                    state={activeState}
+                    canMove={canMoveNow}
+                    onMove={handleTicTacToeMove}
+                  />
+                )}
+                {activeState.kind === 'minecraft2d' && (
+                  <Minecraft2DCanvas
+                    paused={paused && !isOnline}
+                    resetKey={paddleResetKey}
+                    onProgress={(score, lives, finished) => {
+                      if (isOnline && (yourSeat === 1 || yourSeat === 2)) {
+                        onSendMove({kind: 'arcade_progress', score, lives, finished});
+                      } else if (finished) {
+                        onRecordMatch(score >= 250);
                       }
                     }}
                   />

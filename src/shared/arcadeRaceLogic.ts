@@ -18,7 +18,8 @@ export type ArcadeRaceKind =
   | 'whackamole'
   | 'doodlejump'
   | 'dinorunner'
-  | 'pinball';
+  | 'pinball'
+  | 'minecraft2d';
 
 export interface ArcadeRaceState {
   kind: ArcadeRaceKind;

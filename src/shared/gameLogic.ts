@@ -15,12 +15,14 @@ import {
 } from './cueSportsLogic';
 import {createGuessWhoState, type GuessWhoState} from './guessWhoLogic';
 import {createMemoryState, type MemoryState} from './memoryLogic';
+import {createTicTacToeState, type TicTacToeState} from './tictactoeLogic';
 
 export * from './arcadeRaceLogic';
 export * from './chessLogic';
 export * from './cueSportsLogic';
 export * from './guessWhoLogic';
 export * from './memoryLogic';
+export * from './tictactoeLogic';
 
 export type GameId =
   | 'connect4'
@@ -49,7 +51,9 @@ export type GameId =
   | 'whackamole'
   | 'doodlejump'
   | 'dinorunner'
-  | 'pinball';
+  | 'pinball'
+  | 'tictactoe'
+  | 'minecraft2d';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type PlayerNum = 1 | 2;
 
@@ -1058,7 +1062,8 @@ export type AnyGameState =
   | BilliardsState
   | ArcadeRaceState
   | MemoryState
-  | GuessWhoState;
+  | GuessWhoState
+  | TicTacToeState;
 
 export function createInitialGameState(gameId: GameId): AnyGameState {
   switch (gameId) {
@@ -1116,5 +1121,9 @@ export function createInitialGameState(gameId: GameId): AnyGameState {
       return createArcadeRaceState('dinorunner');
     case 'pinball':
       return createArcadeRaceState('pinball');
+    case 'tictactoe':
+      return createTicTacToeState();
+    case 'minecraft2d':
+      return createArcadeRaceState('minecraft2d');
   }
 }

@@ -130,6 +130,58 @@ export default function App() {
     [updateProgress],
   );
 
+  const handleRecordTracking = useCallback(
+    (pct: number) => {
+      updateProgress((prev) => ({
+        ...prev,
+        bestTrackingPct: Math.max(prev.bestTrackingPct, pct),
+        completedDrills: prev.completedDrills.includes('tracking')
+          ? prev.completedDrills
+          : [...prev.completedDrills, 'tracking'],
+      }));
+    },
+    [updateProgress],
+  );
+
+  const handleRecordCps = useCallback(
+    (cps: number) => {
+      updateProgress((prev) => ({
+        ...prev,
+        bestCps: Math.max(prev.bestCps, cps),
+        completedDrills: prev.completedDrills.includes('rapidtap')
+          ? prev.completedDrills
+          : [...prev.completedDrills, 'rapidtap'],
+      }));
+    },
+    [updateProgress],
+  );
+
+  const handleRecordPrecision = useCallback(
+    (score: number) => {
+      updateProgress((prev) => ({
+        ...prev,
+        bestPrecisionScore: Math.max(prev.bestPrecisionScore, score),
+        completedDrills: prev.completedDrills.includes('precision')
+          ? prev.completedDrills
+          : [...prev.completedDrills, 'precision'],
+      }));
+    },
+    [updateProgress],
+  );
+
+  const handleRecordDodge = useCallback(
+    (sec: number) => {
+      updateProgress((prev) => ({
+        ...prev,
+        bestDodgeSeconds: Math.max(prev.bestDodgeSeconds, sec),
+        completedDrills: prev.completedDrills.includes('dodge')
+          ? prev.completedDrills
+          : [...prev.completedDrills, 'dodge'],
+      }));
+    },
+    [updateProgress],
+  );
+
   const handleRecordMatch = useCallback(
     (won: boolean) => {
       updateProgress((prev) => ({
@@ -308,10 +360,18 @@ export default function App() {
             bestReactionMs={progress.bestReactionMs}
             bestNavSeconds={progress.bestNavSeconds}
             bestComboStreak={progress.bestComboStreak}
+            bestTrackingPct={progress.bestTrackingPct}
+            bestCps={progress.bestCps}
+            bestPrecisionScore={progress.bestPrecisionScore}
+            bestDodgeSeconds={progress.bestDodgeSeconds}
             completedDrills={progress.completedDrills}
             onRecordReaction={handleRecordReaction}
             onRecordNav={handleRecordNav}
             onRecordCombo={handleRecordCombo}
+            onRecordTracking={handleRecordTracking}
+            onRecordCps={handleRecordCps}
+            onRecordPrecision={handleRecordPrecision}
+            onRecordDodge={handleRecordDodge}
             onPlayGame={openSoloPlay}
           />
         )}

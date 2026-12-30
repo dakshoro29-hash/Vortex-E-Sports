@@ -28,7 +28,7 @@ export interface GameGuide {
   controls: ControlMapping[];
   p1Label: string;
   p2Label: string;
-  recommendedDrill: 'reaction' | 'navigation' | 'combo';
+  recommendedDrill: 'reaction' | 'navigation' | 'combo' | 'tracking' | 'rapidtap' | 'precision' | 'dodge';
 }
 
 export const HERO_IMAGE = '/src/assets/images/hero_tabletop_arena_1798523428211.jpg';
@@ -1080,6 +1080,82 @@ export const GAME_CATALOG: GameGuide[] = [
     p1Label: 'Player 1',
     p2Label: 'Player 2',
     recommendedDrill: 'combo',
+  },
+  {
+    id: 'tictactoe',
+    title: 'Tic Tac Toe',
+    shortTitle: 'Tic Tac Toe',
+    genre: 'Board',
+    difficulty: 'Beginner',
+    duration: '1–2 min',
+    players: '2 Players',
+    pacing: 'Turn-Based',
+    summary:
+      'Brushed brass X pieces and ivory ceramic O rings on a handcrafted walnut 3×3 board. Play smart against three AI tiers or challenge a friend live online.',
+    originNote: 'The timeless pencil-and-paper logic game that teaches forks, blocking, and center control in seconds.',
+    image: '/src/assets/images/game_tictactoe_1798603421339.jpg',
+    imageAlt: 'Overhead studio photo of a walnut wood Tic Tac Toe board with brass X pieces and ivory ceramic O rings',
+    fallbackBg: 'from-amber-900 to-stone-800',
+    objective: 'Line up three of your marks horizontally, vertically, or diagonally before your opponent does.',
+    rules: [
+      {title: 'Alternate Turns', detail: 'Brass X moves first. Players place one mark per turn onto any empty square on the 3×3 grid.'},
+      {title: 'Three in a Row', detail: 'The first player to align three matching marks across any row, column, or diagonal wins immediately.'},
+      {title: 'Cat’s Game Draw', detail: 'If all nine squares fill with no three-in-a-row, the round ends in a draw.'},
+    ],
+    strategies: [
+      'Open in the center or any corner—these squares participate in the most winning lines.',
+      'Build a fork that threatens two winning lines at once so your opponent can only block one.',
+      'Against a perfect opponent (Hard bot), force symmetric responses to hold a guaranteed draw.',
+    ],
+    commonMistakes: [
+      'Ignoring an opponent’s two-in-a-row while chasing your own diagonal.',
+      'Opening on a side-edge square, which leaves easy corner traps open.',
+    ],
+    controls: [
+      {action: 'Place mark', keyboard: 'Keys 1–9 or Arrows + Enter', mouseTouch: 'Click / Tap any empty cell', tip: 'Subtle cell numbers match keys 1 through 9.'},
+    ],
+    p1Label: 'Brass X',
+    p2Label: 'Ivory O',
+    recommendedDrill: 'precision',
+  },
+  {
+    id: 'minecraft2d',
+    title: '2D Minecraft Sandbox',
+    shortTitle: '2D Minecraft',
+    genre: 'Arcade',
+    difficulty: 'Beginner',
+    duration: 'Open Sandbox',
+    players: '1–2 Players',
+    pacing: 'Real-Time',
+    summary:
+      'Explore a procedural side-view voxel world with rolling grassy hills, oak forests, glowing caves, and rare diamond veins. Mine blocks, place torches, build shelters, and craft bonus gems.',
+    originNote: 'A compact 2D block-building sandbox blending calm exploration with online score-race mining runs.',
+    image: '/src/assets/images/game_minecraft_2d_1798603420730.jpg',
+    imageAlt: 'Miniature 2D side-view voxel sandbox diorama with grassy hills, oak trees, underground cavern, glowing diamond and gold ores, and timber cabin',
+    fallbackBg: 'from-sky-800 to-emerald-950',
+    objective: 'Mine ores, craft planks, torches, gold ingots, and diamond gems to build your sandbox score, then submit your run to compare online.',
+    rules: [
+      {title: 'Mine & Collect', detail: 'Click any block within reach to break it into your inventory. Deep caverns hide coal (+20), iron (+35), gold (+60), and diamond (+120).'},
+      {title: 'Build & Light Caves', detail: 'Switch to Place Mode (right-click, press M, or tap a hotbar slot 2–6) to build with dirt, wood, planks, stone, or glowing torches.'},
+      {title: 'Quick Crafting', detail: 'Use the Craft bar below the world to turn wood into planks (+25), wood + coal into torches (+40), gold into ingots (+80), and diamonds into gems (+150).'},
+      {title: 'Day & Night Cycle', detail: 'The sky smoothly cycles from daylight to starry night—use torches to illuminate underground tunnels.'},
+    ],
+    strategies: [
+      'Chop surface oak trees early so you can craft torches before descending into dark stone caves.',
+      'Mine diagonally downward in staircase steps so you can always jump straight back up to the surface.',
+      'Smelt gold and refine diamonds in the Craft bar before pressing Submit Score for huge bonus points.',
+    ],
+    commonMistakes: [
+      'Digging straight down into an underground cavern without bringing stone or planks to climb back out.',
+      'Forgetting to submit your score after collecting rare ores in an online race.',
+    ],
+    controls: [
+      {action: 'Walk / Jump', keyboard: 'A / D or ← / → · Space / W / ↑', mouseTouch: 'On-screen arrows', tip: 'Reach outline highlights tiles within tool range.'},
+      {action: 'Mine / Place / Hotbar', keyboard: 'Left-click mine · Right-click or M place · 1–6', mouseTouch: 'Tap canvas + Mine/Place toggle', tip: 'Keys 1–6 jump straight across hotbar items.'},
+    ],
+    p1Label: 'Builder 1',
+    p2Label: 'Builder 2',
+    recommendedDrill: 'rapidtap',
   },
 ];
 
